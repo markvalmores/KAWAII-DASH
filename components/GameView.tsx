@@ -31,7 +31,7 @@ const GameView: React.FC<GameViewProps> = ({ settings, setSettings, difficulty, 
   const [isFeverActive, setIsFeverActive] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const screenShakeRef = useRef(0);
-  const laneFlashesRef = useRef<{ [key in Lane]: number }>({ [Lane.UPPER]: 0, [Lane.LOWER]: 0 });
+  const [laneFlashes, setLaneFlashes] = useState<{ [key in Lane]: number }>({ [Lane.UPPER]: 0, [Lane.LOWER]: 0 });
   const finishedRef = useRef(false);
   
   // Performance & FPS tracking

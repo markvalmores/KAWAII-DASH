@@ -8,40 +8,59 @@ import ResultScreen from './components/ResultScreen';
 import SettingsMenu from './components/SettingsMenu';
 import HowToPlay from './components/HowToPlay';
 import DeviceSpecsModal from './components/DeviceSpecsModal';
+import { getRandomAnimeAvatar } from './animeAvatars';
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(GameState.TITLE);
   const [difficulty, setDifficulty] = useState<Difficulty>(Difficulty.MEDIUM);
   const [profile, setProfile] = useState<UserProfile>(() => {
-    const saved = localStorage.getItem('dash_profile');
-    return saved ? JSON.parse(saved) : { name: 'Player1', avatar: 'https://picsum.photos/200' };
+    try {
+      const saved = localStorage.getItem('dash_profile');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.avatar && !parsed.avatar.includes('picsum.photos')) {
+          return parsed;
+        }
+      }
+      return { name: 'Player1', avatar: getRandomAnimeAvatar() };
+    } catch (e) {
+      return { name: 'Player1', avatar: getRandomAnimeAvatar() };
+    }
   });
   
   const [settings, setSettings] = useState<Settings>(() => {
-    const saved = localStorage.getItem('dash_settings');
-    const base = saved ? JSON.parse(saved) : {
-      musicVolume: 0.7,
-      sfxVolume: 0.8,
-      noteSpeed: 850,
-      rtxEnabled: true,
-      rtxMode: 'rtx_on',
-      aiFrameGen: true,
-      renderQuality: 'ultra',
-      gpuAcceleration: 'gpu_hardware',
-      fpsCap: '120',
-      touchButtonSize: 'auto',
-      touchButtonOpacity: 0.85,
-      touchLayout: 'split',
-      devicePreset: 'mobile_standard',
-      hideIpInSpecs: true,
-      autoFever: false,
-      backgroundType: 'color',
-      backgroundUrl: '',
-      characterUrl: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5zZ3E0eHhuemdzcTR4eG56Z3NxNHh4bnpnc3E0eHhucXpueSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Lp887fC04Oq2oH+AOk/giphy.gif',
-      keyUpper: 'd',
-      keyLower: 'j',
-      keyFever: ' '
-    };
+    let base;
+    try {
+      const saved = localStorage.getItem('dash_settings');
+      base = saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      base = null;
+    }
+    if (!base) {
+      base = {
+        musicVolume: 0.7,
+        sfxVolume: 0.8,
+        noteSpeed: 850,
+        rtxEnabled: true,
+        rtxMode: 'rtx_on',
+        aiFrameGen: true,
+        renderQuality: 'ultra_rtx',
+        gpuAcceleration: 'gpu_hardware',
+        fpsCap: 120,
+        touchButtonSize: 'auto',
+        touchButtonOpacity: 0.85,
+        touchLayout: 'split',
+        devicePreset: 'auto',
+        hideIp: true,
+        autoFever: false,
+        backgroundType: 'color',
+        backgroundUrl: '',
+        characterUrl: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG5zZ3E0eHhuemdzcTR4eG56Z3NxNHh4bnpnc3E0eHhucXpueSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Lp887fC04Oq2oH+AOk/giphy.gif',
+        keyUpper: 'd',
+        keyLower: 'j',
+        keyFever: ' '
+      };
+    }
     if (base.noteSpeed === undefined) base.noteSpeed = 850;
     if (base.autoFever === undefined) base.autoFever = false;
     if (base.keyUpper === undefined) base.keyUpper = 'd';
@@ -49,25 +68,34 @@ const App: React.FC = () => {
     if (base.keyFever === undefined) base.keyFever = ' ';
     if (base.rtxMode === undefined) base.rtxMode = 'rtx_on';
     if (base.aiFrameGen === undefined) base.aiFrameGen = true;
-    if (base.renderQuality === undefined) base.renderQuality = 'ultra';
+    if (base.renderQuality === undefined) base.renderQuality = 'ultra_rtx';
     if (base.gpuAcceleration === undefined) base.gpuAcceleration = 'gpu_hardware';
+    if (base.fpsCap === undefined) base.fpsCap = 120;
     if (base.touchButtonSize === undefined) base.touchButtonSize = 'auto';
     if (base.touchButtonOpacity === undefined) base.touchButtonOpacity = 0.85;
     if (base.touchLayout === undefined) base.touchLayout = 'split';
-    if (base.devicePreset === undefined) base.devicePreset = 'mobile_standard';
-    if (base.hideIpInSpecs === undefined) base.hideIpInSpecs = true;
+    if (base.devicePreset === undefined) base.devicePreset = 'auto';
+    if (base.hideIp === undefined) base.hideIp = true;
     return base;
   });
 
   const [lastStats, setLastStats] = useState<GameStats | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('dash_profile', JSON.stringify(profile));
+    try {
+      localStorage.setItem('dash_profile', JSON.stringify(profile));
+    } catch (e) {
+      console.warn('LocalStorage profile save error:', e);
+    }
   }, [profile]);
 
   useEffect(() => {
-    const { selectedTrackUrl, selectedTrackMime, ...persistentSettings } = settings;
-    localStorage.setItem('dash_settings', JSON.stringify(persistentSettings));
+    try {
+      const { selectedTrackUrl, selectedTrackMime, ...persistentSettings } = settings;
+      localStorage.setItem('dash_settings', JSON.stringify(persistentSettings));
+    } catch (e) {
+      console.warn('LocalStorage settings save error:', e);
+    }
   }, [settings]);
 
   const startGame = (diff: Difficulty) => {
