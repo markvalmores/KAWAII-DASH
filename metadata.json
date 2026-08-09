@@ -1,0 +1,9 @@
+{
+  "name": "Kawaii Dash: RTX Edition",
+  "description": "A high-performance, kawaii-themed 2-lane rhythm game inspired by Muse Dash, featuring custom character support, performance monitoring, and advanced accuracy systems.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": []
+}
